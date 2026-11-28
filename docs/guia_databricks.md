@@ -50,6 +50,7 @@ Tire prints de:
 
 | Erro | Solução |
 |---|---|
+| `OSError: [Errno 5] Input/output error: .../src/pede/transform.py` | Acontece logo após criar o Git folder: os arquivos `.py` ainda não foram materializados. Abra `src/pede/transform.py` e `src/pede/dicionario.py` uma vez no editor do Databricks e rode a célula de novo. |
 | `ModuleNotFoundError: pede` | O notebook precisa estar dentro do Git folder (o código busca `../src`). Não importe o notebook avulso. |
 | `Arquivo não encontrado em /Volumes/...` | Confira o nome exato do arquivo no volume ou ajuste o widget **Arquivo no volume** no topo do notebook. |
 | `CATALOG workspace not found` | Em **Catalog**, veja o nome do seu catálogo e mude o widget **Catálogo**. |
