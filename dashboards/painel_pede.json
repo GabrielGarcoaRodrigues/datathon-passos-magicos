@@ -4,7 +4,14 @@
    "name": "fato",
    "displayName": "Alunos (base analítica)",
    "queryLines": [
-    "SELECT *,\n  CASE WHEN pedra = 'Topázio' THEN 100 ELSE 0 END            AS pct_topazio,\n  CASE WHEN pedra = 'Quartzo' THEN 100 ELSE 0 END            AS pct_quartzo,\n  CASE WHEN nivel_defasagem = 'Severa' THEN 100 ELSE 0 END   AS pct_def_severa,\n  CASE WHEN nivel_defasagem = 'Em fase' THEN 100 ELSE 0 END  AS pct_em_fase,\n  CASE WHEN score_risco >= 2 THEN 100 ELSE 0 END             AS pct_prioridade,\n  CASE WHEN score_risco >= 3 THEN 1 ELSE 0 END               AS eh_critico,\n  CASE WHEN score_risco = 2 THEN 1 ELSE 0 END                AS eh_alto\nFROM workspace.pede_gold.fato_aluno_ano\nWHERE flag_base_analitica"
+    "SELECT *,\n  CASE pedra WHEN 'Quartzo' THEN '1. Quartzo' WHEN 'Ágata' THEN '2. Ágata'\n    WHEN 'Ametista' THEN '3. Ametista' WHEN 'Topázio' THEN '4. Topázio' ELSE pedra END                                AS pedra_rot,\n  CASE faixa_ieg WHEN 'Baixo' THEN '1. Baixo (< 7)' WHEN 'Médio' THEN '2. Médio (7 a 9)'\n                 WHEN 'Alto' THEN '3. Alto (>= 9)' END        AS faixa_ieg_rot,\n  coalesce(tendencia_inde, 'Sem ano anterior')                AS tendencia_rot,\n  CASE WHEN pedra = 'Topázio' THEN 1 ELSE 0 END               AS pct_topazio,\n  CASE WHEN pedra = 'Quartzo' THEN 1 ELSE 0 END               AS pct_quartzo,\n  CASE WHEN nivel_defasagem = 'Severa' THEN 1 ELSE 0 END      AS pct_def_severa,\n  CASE WHEN nivel_defasagem = 'Em fase' THEN 1 ELSE 0 END     AS pct_em_fase,\n  CASE WHEN score_risco >= 2 THEN 1 ELSE 0 END                AS pct_prioridade,\n  CASE WHEN score_risco >= 3 THEN 1 ELSE 0 END                AS eh_critico,\n  CASE WHEN score_risco = 2 THEN 1 ELSE 0 END                 AS eh_alto\nFROM workspace.pede_gold.fato_aluno_ano\nWHERE flag_base_analitica"
+   ]
+  },
+  {
+   "name": "fato_ipp",
+   "displayName": "Alunos com IPP",
+   "queryLines": [
+    "SELECT * FROM (\nSELECT *,\n  CASE pedra WHEN 'Quartzo' THEN '1. Quartzo' WHEN 'Ágata' THEN '2. Ágata'\n    WHEN 'Ametista' THEN '3. Ametista' WHEN 'Topázio' THEN '4. Topázio' ELSE pedra END                                AS pedra_rot,\n  CASE faixa_ieg WHEN 'Baixo' THEN '1. Baixo (< 7)' WHEN 'Médio' THEN '2. Médio (7 a 9)'\n                 WHEN 'Alto' THEN '3. Alto (>= 9)' END        AS faixa_ieg_rot,\n  coalesce(tendencia_inde, 'Sem ano anterior')                AS tendencia_rot,\n  CASE WHEN pedra = 'Topázio' THEN 1 ELSE 0 END               AS pct_topazio,\n  CASE WHEN pedra = 'Quartzo' THEN 1 ELSE 0 END               AS pct_quartzo,\n  CASE WHEN nivel_defasagem = 'Severa' THEN 1 ELSE 0 END      AS pct_def_severa,\n  CASE WHEN nivel_defasagem = 'Em fase' THEN 1 ELSE 0 END     AS pct_em_fase,\n  CASE WHEN score_risco >= 2 THEN 1 ELSE 0 END                AS pct_prioridade,\n  CASE WHEN score_risco >= 3 THEN 1 ELSE 0 END                AS eh_critico,\n  CASE WHEN score_risco = 2 THEN 1 ELSE 0 END                 AS eh_alto\nFROM workspace.pede_gold.fato_aluno_ano\nWHERE flag_base_analitica) WHERE sinal_ipp_ian <> 'Sem IPP'"
    ]
   },
   {
@@ -15,17 +22,24 @@
    ]
   },
   {
+   "name": "corr_ipv",
+   "displayName": "Correlação com o IPV",
+   "queryLines": [
+    "SELECT * FROM workspace.pede_gold.correlacao_indicadores WHERE indicador <> 'IPV'"
+   ]
+  },
+  {
    "name": "backtest",
    "displayName": "Backtest da regra de risco",
    "queryLines": [
-    "SELECT * FROM workspace.pede_gold.risco_backtest WHERE ano = '2022-2024'"
+    "SELECT *, pct_quartzo_no_ano_seguinte / 100 AS frac_quartzo FROM workspace.pede_gold.risco_backtest WHERE ano = '2022-2024'"
    ]
   },
   {
    "name": "transicao",
    "displayName": "Transição de pedras",
    "queryLines": [
-    "SELECT * FROM workspace.pede_gold.transicao_pedra"
+    "SELECT *, CASE pedra_origem WHEN 'Quartzo' THEN '1. Quartzo' WHEN 'Ágata' THEN '2. Ágata'\n    WHEN 'Ametista' THEN '3. Ametista' WHEN 'Topázio' THEN '4. Topázio' ELSE pedra_origem END AS origem_rot, CASE pedra_destino WHEN 'Quartzo' THEN '1. Quartzo' WHEN 'Ágata' THEN '2. Ágata'\n    WHEN 'Ametista' THEN '3. Ametista' WHEN 'Topázio' THEN '4. Topázio' ELSE pedra_destino END AS destino_rot\nFROM workspace.pede_gold.transicao_pedra"
    ]
   },
   {
@@ -47,9 +61,11 @@
       "name": "txt_01",
       "multilineTextboxSpec": {
        "lines": [
-        "## Passos Mágicos · PEDE 2022–2025",
-        "Visão executiva do desenvolvimento educacional dos alunos do programa regular (Alfa a Fase 10).",
-        "**Como ler:** indicadores de 0 a 10 (maior = melhor). Comparações entre anos usam *etapa de ensino*, porque as fases foram renumeradas em 2025."
+        "## Passos Mágicos · PEDE 2022–2025\n",
+        "\n",
+        "Visão executiva do desenvolvimento educacional dos alunos do programa regular (Alfa a Fase 10).\n",
+        "\n",
+        "**Como ler:** indicadores de 0 a 10 (maior = melhor). Comparações entre anos usam *etapa de ensino*, porque as fases foram renumeradas em 2025.\n"
        ]
       }
      },
@@ -296,7 +312,14 @@
        "encodings": {
         "value": {
          "fieldName": "valor",
-         "displayName": "INDE médio"
+         "displayName": "INDE médio",
+         "format": {
+          "type": "number-plain",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 2
+          }
+         }
         }
        },
        "frame": {
@@ -338,7 +361,14 @@
        "encodings": {
         "value": {
          "fieldName": "valor",
-         "displayName": "% Topázio"
+         "displayName": "% Topázio",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
         }
        },
        "frame": {
@@ -380,7 +410,14 @@
        "encodings": {
         "value": {
          "fieldName": "valor",
-         "displayName": "% Quartzo"
+         "displayName": "% Quartzo",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
         }
        },
        "frame": {
@@ -422,7 +459,14 @@
        "encodings": {
         "value": {
          "fieldName": "valor",
-         "displayName": "% defasagem severa"
+         "displayName": "% defasagem severa",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
         }
        },
        "frame": {
@@ -464,7 +508,14 @@
        "encodings": {
         "value": {
          "fieldName": "valor",
-         "displayName": "% prioridade alta/crítica"
+         "displayName": "% prioridade alta/crítica",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
         }
        },
        "frame": {
@@ -565,8 +616,8 @@
            "expression": "COUNT(`id_aluno`)"
           },
           {
-           "name": "pedra",
-           "expression": "`pedra`"
+           "name": "pedra_rot",
+           "expression": "`pedra_rot`"
           }
          ],
          "disaggregated": false
@@ -592,9 +643,35 @@
          "displayName": "Alunos"
         },
         "color": {
-         "fieldName": "pedra",
+         "fieldName": "pedra_rot",
          "scale": {
-          "type": "categorical"
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "1. Quartzo",
+            "color": "#E5484D"
+           },
+           {
+            "value": "2. Ágata",
+            "color": "#F5A524"
+           },
+           {
+            "value": "3. Ametista",
+            "color": "#8E4EC6"
+           },
+           {
+            "value": "4. Topázio",
+            "color": "#0090FF"
+           },
+           {
+            "value": "Saiu da base",
+            "color": "#8B8D98"
+           },
+           {
+            "value": "Sem pedra",
+            "color": "#C2C4CB"
+           }
+          ]
          },
          "displayName": "Pedra"
         }
@@ -659,7 +736,21 @@
         "color": {
          "fieldName": "nivel_defasagem",
          "scale": {
-          "type": "categorical"
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Em fase",
+            "color": "#30A46C"
+           },
+           {
+            "value": "Moderada",
+            "color": "#F5A524"
+           },
+           {
+            "value": "Severa",
+            "color": "#E5484D"
+           }
+          ]
          },
          "displayName": "Defasagem"
         }
@@ -721,7 +812,14 @@
          "scale": {
           "type": "quantitative"
          },
-         "displayName": "% defasagem severa"
+         "displayName": "% defasagem severa",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
         },
         "color": {
          "fieldName": "ano",
@@ -1005,8 +1103,8 @@
          "datasetName": "fato",
          "fields": [
           {
-           "name": "tendencia_inde",
-           "expression": "`tendencia_inde`"
+           "name": "tendencia_rot",
+           "expression": "`tendencia_rot`"
           },
           {
            "name": "alunos",
@@ -1026,7 +1124,7 @@
        "widgetType": "bar",
        "encodings": {
         "x": {
-         "fieldName": "tendencia_inde",
+         "fieldName": "tendencia_rot",
          "scale": {
           "type": "categorical"
          },
@@ -1075,8 +1173,8 @@
          "datasetName": "fato",
          "fields": [
           {
-           "name": "faixa_ieg",
-           "expression": "`faixa_ieg`"
+           "name": "faixa_ieg_rot",
+           "expression": "`faixa_ieg_rot`"
           },
           {
            "name": "ida_medio",
@@ -1092,7 +1190,7 @@
        "widgetType": "bar",
        "encodings": {
         "x": {
-         "fieldName": "faixa_ieg",
+         "fieldName": "faixa_ieg_rot",
          "scale": {
           "type": "categorical"
          },
@@ -1110,7 +1208,7 @@
         "showTitle": true,
         "title": "P3 · IDA médio por faixa de engajamento",
         "showDescription": true,
-        "description": "IEG Alto >= 9 · Médio 7-9 · Baixo < 7"
+        "description": "Quanto maior o engajamento, melhor o desempenho?"
        }
       }
      },
@@ -1131,8 +1229,8 @@
          "datasetName": "fato",
          "fields": [
           {
-           "name": "faixa_ieg",
-           "expression": "`faixa_ieg`"
+           "name": "faixa_ieg_rot",
+           "expression": "`faixa_ieg_rot`"
           },
           {
            "name": "ipv_medio",
@@ -1148,7 +1246,7 @@
        "widgetType": "bar",
        "encodings": {
         "x": {
-         "fieldName": "faixa_ieg",
+         "fieldName": "faixa_ieg_rot",
          "scale": {
           "type": "categorical"
          },
@@ -1185,8 +1283,8 @@
          "datasetName": "fato",
          "fields": [
           {
-           "name": "faixa_ieg",
-           "expression": "`faixa_ieg`"
+           "name": "faixa_ieg_rot",
+           "expression": "`faixa_ieg_rot`"
           },
           {
            "name": "pct_topazio",
@@ -1202,7 +1300,7 @@
        "widgetType": "bar",
        "encodings": {
         "x": {
-         "fieldName": "faixa_ieg",
+         "fieldName": "faixa_ieg_rot",
          "scale": {
           "type": "categorical"
          },
@@ -1213,7 +1311,14 @@
          "scale": {
           "type": "quantitative"
          },
-         "displayName": "% Topázio"
+         "displayName": "% Topázio",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
         }
        },
        "frame": {
@@ -1306,7 +1411,7 @@
        {
         "name": "main_query",
         "query": {
-         "datasetName": "corr",
+         "datasetName": "corr_ipv",
          "fields": [
           {
            "name": "indicador",
@@ -1353,7 +1458,9 @@
        },
        "frame": {
         "showTitle": true,
-        "title": "P7 · Correlação de cada indicador com o IPV (ponto de virada)"
+        "title": "P7 · Correlação de cada indicador com o IPV (ponto de virada)",
+        "showDescription": true,
+        "description": "Quais dimensões mais acompanham o ponto de virada"
        },
        "mark": {
         "layout": "group"
@@ -1390,6 +1497,19 @@
          ],
          "disaggregated": false
         }
+       },
+       {
+        "name": "f_ano_fato_ipp",
+        "query": {
+         "datasetName": "fato_ipp",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          }
+         ],
+         "disaggregated": false
+        }
        }
       ],
       "spec": {
@@ -1401,6 +1521,11 @@
           "fieldName": "ano",
           "displayName": "Ano",
           "queryName": "f_ano_fato"
+         },
+         {
+          "fieldName": "ano",
+          "displayName": "Ano",
+          "queryName": "f_ano_fato_ipp"
          }
         ]
        },
@@ -1433,6 +1558,19 @@
          ],
          "disaggregated": false
         }
+       },
+       {
+        "name": "f_etapa_ensino_fato_ipp",
+        "query": {
+         "datasetName": "fato_ipp",
+         "fields": [
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          }
+         ],
+         "disaggregated": false
+        }
        }
       ],
       "spec": {
@@ -1444,6 +1582,11 @@
           "fieldName": "etapa_ensino",
           "displayName": "Etapa de ensino",
           "queryName": "f_etapa_ensino_fato"
+         },
+         {
+          "fieldName": "etapa_ensino",
+          "displayName": "Etapa de ensino",
+          "queryName": "f_etapa_ensino_fato_ipp"
          }
         ]
        },
@@ -1476,6 +1619,19 @@
          ],
          "disaggregated": false
         }
+       },
+       {
+        "name": "f_genero_fato_ipp",
+        "query": {
+         "datasetName": "fato_ipp",
+         "fields": [
+          {
+           "name": "genero",
+           "expression": "`genero`"
+          }
+         ],
+         "disaggregated": false
+        }
        }
       ],
       "spec": {
@@ -1487,6 +1643,11 @@
           "fieldName": "genero",
           "displayName": "Gênero",
           "queryName": "f_genero_fato"
+         },
+         {
+          "fieldName": "genero",
+          "displayName": "Gênero",
+          "queryName": "f_genero_fato_ipp"
          }
         ]
        },
@@ -1519,6 +1680,19 @@
          ],
          "disaggregated": false
         }
+       },
+       {
+        "name": "f_tipo_instituicao_fato_ipp",
+        "query": {
+         "datasetName": "fato_ipp",
+         "fields": [
+          {
+           "name": "tipo_instituicao",
+           "expression": "`tipo_instituicao`"
+          }
+         ],
+         "disaggregated": false
+        }
        }
       ],
       "spec": {
@@ -1530,6 +1704,11 @@
           "fieldName": "tipo_instituicao",
           "displayName": "Tipo de escola",
           "queryName": "f_tipo_instituicao_fato"
+         },
+         {
+          "fieldName": "tipo_instituicao",
+          "displayName": "Tipo de escola",
+          "queryName": "f_tipo_instituicao_fato_ipp"
          }
         ]
        },
@@ -1593,7 +1772,21 @@
         "color": {
          "fieldName": "perfil_autoavaliacao",
          "scale": {
-          "type": "categorical"
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Coerente",
+            "color": "#0090FF"
+           },
+           {
+            "value": "Subestima",
+            "color": "#F5A524"
+           },
+           {
+            "value": "Superestima",
+            "color": "#8E4EC6"
+           }
+          ]
          },
          "displayName": "Perfil"
         }
@@ -1660,7 +1853,21 @@
         "color": {
          "fieldName": "perfil_autoavaliacao",
          "scale": {
-          "type": "categorical"
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Coerente",
+            "color": "#0090FF"
+           },
+           {
+            "value": "Subestima",
+            "color": "#F5A524"
+           },
+           {
+            "value": "Superestima",
+            "color": "#8E4EC6"
+           }
+          ]
          },
          "displayName": "Perfil"
         }
@@ -1685,7 +1892,7 @@
        {
         "name": "main_query",
         "query": {
-         "datasetName": "fato",
+         "datasetName": "fato_ipp",
          "fields": [
           {
            "name": "sinal_ipp_ian",
@@ -1734,7 +1941,7 @@
         "showTitle": true,
         "title": "P6 · Avaliação psicopedagógica (IPP) x defasagem (IAN)",
         "showDescription": true,
-        "description": "'IPP baixo sem defasagem' e 'IPP alto com defasagem severa' merecem análise individual"
+        "description": "2023 em diante (não há IPP em 2022). 'IPP baixo sem defasagem' e 'IPP alto com defasagem severa' merecem análise individual"
        },
        "mark": {
         "layout": "group"
@@ -1758,8 +1965,8 @@
          "datasetName": "fato",
          "fields": [
           {
-           "name": "tendencia_inde",
-           "expression": "`tendencia_inde`"
+           "name": "tendencia_rot",
+           "expression": "`tendencia_rot`"
           },
           {
            "name": "ips_medio",
@@ -1775,7 +1982,7 @@
        "widgetType": "bar",
        "encodings": {
         "x": {
-         "fieldName": "tendencia_inde",
+         "fieldName": "tendencia_rot",
          "scale": {
           "type": "categorical"
          },
@@ -1946,10 +2153,13 @@
       "name": "txt_37",
       "multilineTextboxSpec": {
        "lines": [
-        "### Regra de priorização (P9)",
-        "1 ponto para cada sinal: **IEG < 7 · IDA < 5 · IPV < 7 · defasagem ≤ -2 · pedra Quartzo**.",
-        "Prioridade **Crítica** = 3+ sinais · **Alta** = 2 · **Atenção** = 1 · **Baixa** = 0.",
-        "O gráfico ao lado mostra a validação histórica: quanto maior o score, maior a chance de o aluno estar em Quartzo no ano seguinte."
+        "### Regra de priorização (P9)\n",
+        "\n",
+        "1 ponto para cada sinal: **IEG < 7 · IDA < 5 · IPV < 7 · defasagem ≤ -2 · pedra Quartzo**.\n",
+        "\n",
+        "Prioridade **Crítica** = 3+ sinais · **Alta** = 2 · **Atenção** = 1 · **Baixa** = 0.\n",
+        "\n",
+        "O gráfico ao lado mostra a validação histórica: quanto maior o score, maior a chance de o aluno estar em Quartzo no ano seguinte.\n"
        ]
       }
      },
@@ -1975,7 +2185,7 @@
           },
           {
            "name": "pct",
-           "expression": "AVG(`pct_quartzo_no_ano_seguinte`)"
+           "expression": "AVG(`frac_quartzo`)"
           }
          ],
          "disaggregated": false
@@ -1998,7 +2208,14 @@
          "scale": {
           "type": "quantitative"
          },
-         "displayName": "% em Quartzo no ano seguinte"
+         "displayName": "% em Quartzo no ano seguinte",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
         }
        },
        "frame": {
@@ -2222,7 +2439,14 @@
        "encodings": {
         "value": {
          "fieldName": "valor",
-         "displayName": "% alta ou crítica"
+         "displayName": "% alta ou crítica",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
         }
        },
        "frame": {
@@ -2285,7 +2509,25 @@
         "color": {
          "fieldName": "prioridade",
          "scale": {
-          "type": "categorical"
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "1 - Crítica",
+            "color": "#E5484D"
+           },
+           {
+            "value": "2 - Alta",
+            "color": "#F5A524"
+           },
+           {
+            "value": "3 - Atenção",
+            "color": "#E2C400"
+           },
+           {
+            "value": "4 - Baixa",
+            "color": "#30A46C"
+           }
+          ]
          },
          "displayName": "Prioridade"
         }
@@ -2376,136 +2618,367 @@
         "columns": [
          {
           "fieldName": "id_aluno",
-          "title": "Aluno",
-          "displayName": "Aluno",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
           "type": "string",
           "displayAs": "string",
           "visible": true,
-          "order": 0,
-          "alignContent": "left"
+          "order": 100000,
+          "title": "Aluno",
+          "allowSearch": true,
+          "alignContent": "left",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "Aluno"
          },
          {
           "fieldName": "etapa_ensino",
-          "title": "Etapa",
-          "displayName": "Etapa",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
           "type": "string",
           "displayAs": "string",
           "visible": true,
-          "order": 1,
-          "alignContent": "left"
+          "order": 100001,
+          "title": "Etapa",
+          "allowSearch": true,
+          "alignContent": "left",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "Etapa"
          },
          {
           "fieldName": "fase_label",
-          "title": "Fase",
-          "displayName": "Fase",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
           "type": "string",
           "displayAs": "string",
           "visible": true,
-          "order": 2,
-          "alignContent": "left"
+          "order": 100002,
+          "title": "Fase",
+          "allowSearch": true,
+          "alignContent": "left",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "Fase"
          },
          {
           "fieldName": "turma",
-          "title": "Turma",
-          "displayName": "Turma",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
           "type": "string",
           "displayAs": "string",
           "visible": true,
-          "order": 3,
-          "alignContent": "left"
+          "order": 100003,
+          "title": "Turma",
+          "allowSearch": true,
+          "alignContent": "left",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "Turma"
          },
          {
           "fieldName": "prioridade",
-          "title": "Prioridade",
-          "displayName": "Prioridade",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
           "type": "string",
           "displayAs": "string",
           "visible": true,
-          "order": 4,
-          "alignContent": "left"
+          "order": 100004,
+          "title": "Prioridade",
+          "allowSearch": true,
+          "alignContent": "left",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "Prioridade"
          },
          {
           "fieldName": "motivos_risco",
-          "title": "Motivos",
-          "displayName": "Motivos",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
           "type": "string",
           "displayAs": "string",
           "visible": true,
-          "order": 5,
-          "alignContent": "left"
+          "order": 100005,
+          "title": "Motivos",
+          "allowSearch": true,
+          "alignContent": "left",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "Motivos"
          },
          {
           "fieldName": "inde",
-          "title": "INDE",
-          "displayName": "INDE",
-          "type": "string",
-          "displayAs": "string",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
+          "type": "float",
+          "displayAs": "number",
           "visible": true,
-          "order": 6,
-          "alignContent": "left"
+          "order": 100006,
+          "title": "INDE",
+          "allowSearch": false,
+          "alignContent": "right",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "INDE",
+          "numberFormat": "0.00"
          },
          {
           "fieldName": "pedra",
-          "title": "Pedra",
-          "displayName": "Pedra",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
           "type": "string",
           "displayAs": "string",
           "visible": true,
-          "order": 7,
-          "alignContent": "left"
+          "order": 100007,
+          "title": "Pedra",
+          "allowSearch": true,
+          "alignContent": "left",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "Pedra"
          },
          {
           "fieldName": "ieg",
-          "title": "IEG",
-          "displayName": "IEG",
-          "type": "string",
-          "displayAs": "string",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
+          "type": "float",
+          "displayAs": "number",
           "visible": true,
-          "order": 8,
-          "alignContent": "left"
+          "order": 100008,
+          "title": "IEG",
+          "allowSearch": false,
+          "alignContent": "right",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "IEG",
+          "numberFormat": "0.00"
          },
          {
           "fieldName": "ida",
-          "title": "IDA",
-          "displayName": "IDA",
-          "type": "string",
-          "displayAs": "string",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
+          "type": "float",
+          "displayAs": "number",
           "visible": true,
-          "order": 9,
-          "alignContent": "left"
+          "order": 100009,
+          "title": "IDA",
+          "allowSearch": false,
+          "alignContent": "right",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "IDA",
+          "numberFormat": "0.00"
          },
          {
           "fieldName": "ipv",
-          "title": "IPV",
-          "displayName": "IPV",
-          "type": "string",
-          "displayAs": "string",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
+          "type": "float",
+          "displayAs": "number",
           "visible": true,
-          "order": 10,
-          "alignContent": "left"
+          "order": 100010,
+          "title": "IPV",
+          "allowSearch": false,
+          "alignContent": "right",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "IPV",
+          "numberFormat": "0.00"
          },
          {
           "fieldName": "defasagem",
-          "title": "Defasagem",
-          "displayName": "Defasagem",
-          "type": "string",
-          "displayAs": "string",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
+          "type": "integer",
+          "displayAs": "number",
           "visible": true,
-          "order": 11,
-          "alignContent": "left"
+          "order": 100011,
+          "title": "Defasagem",
+          "allowSearch": false,
+          "alignContent": "right",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "Defasagem"
          },
          {
           "fieldName": "tendencia_inde",
-          "title": "Tendência",
-          "displayName": "Tendência",
+          "booleanValues": [
+           "false",
+           "true"
+          ],
+          "imageUrlTemplate": "{{ @ }}",
+          "imageTitleTemplate": "{{ @ }}",
+          "imageWidth": "",
+          "imageHeight": "",
+          "linkUrlTemplate": "{{ @ }}",
+          "linkTextTemplate": "{{ @ }}",
+          "linkTitleTemplate": "{{ @ }}",
+          "linkOpenInNewTab": true,
           "type": "string",
           "displayAs": "string",
           "visible": true,
-          "order": 12,
-          "alignContent": "left"
+          "order": 100012,
+          "title": "Tendência",
+          "allowSearch": true,
+          "alignContent": "left",
+          "allowHTML": false,
+          "highlightLinks": false,
+          "useMonospaceFont": false,
+          "preserveWhitespace": false,
+          "displayName": "Tendência"
          }
         ]
        },
+       "invisibleColumns": [],
+       "allowHTMLByDefault": false,
+       "itemsPerPage": 25,
+       "paginationSize": "default",
+       "condensed": true,
+       "withRowNumber": false,
        "frame": {
         "showTitle": true,
         "title": "Lista de acompanhamento · ano mais recente (prioridade crítica e alta)"
@@ -2579,16 +3052,16 @@
          "datasetName": "transicao",
          "fields": [
           {
-           "name": "pedra_origem",
-           "expression": "`pedra_origem`"
+           "name": "origem_rot",
+           "expression": "`origem_rot`"
           },
           {
            "name": "alunos",
            "expression": "SUM(`alunos`)"
           },
           {
-           "name": "pedra_destino",
-           "expression": "`pedra_destino`"
+           "name": "destino_rot",
+           "expression": "`destino_rot`"
           }
          ],
          "disaggregated": false
@@ -2600,7 +3073,7 @@
        "widgetType": "bar",
        "encodings": {
         "x": {
-         "fieldName": "pedra_origem",
+         "fieldName": "origem_rot",
          "scale": {
           "type": "categorical"
          },
@@ -2614,9 +3087,35 @@
          "displayName": "Alunos"
         },
         "color": {
-         "fieldName": "pedra_destino",
+         "fieldName": "destino_rot",
          "scale": {
-          "type": "categorical"
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "1. Quartzo",
+            "color": "#E5484D"
+           },
+           {
+            "value": "2. Ágata",
+            "color": "#F5A524"
+           },
+           {
+            "value": "3. Ametista",
+            "color": "#8E4EC6"
+           },
+           {
+            "value": "4. Topázio",
+            "color": "#0090FF"
+           },
+           {
+            "value": "Saiu da base",
+            "color": "#8B8D98"
+           },
+           {
+            "value": "Sem pedra",
+            "color": "#C2C4CB"
+           }
+          ]
          },
          "displayName": "Pedra no ano seguinte"
         }
@@ -2773,7 +3272,14 @@
          "scale": {
           "type": "quantitative"
          },
-         "displayName": "% Topázio"
+         "displayName": "% Topázio",
+         "format": {
+          "type": "number-percent",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
         }
        },
        "frame": {

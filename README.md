@@ -11,6 +11,10 @@ notebooks/
   01_bronze_ingestao.py     Excel -> Volume -> tabelas bronze (uma por ano)
   02_silver_tratamento.py   bronze -> pede_silver.aluno_ano + checagens de qualidade
   03_gold_camada_analitica.py silver -> tabelas gold, regra de risco e metric view
+  04_dashboard.py           publica o AI/BI Dashboard a partir do JSON versionado
+dashboards/
+  gerar_painel.py           gera a definição do dashboard (5 páginas) por código
+  painel_pede.json          definição gerada (formato Lakeview)
 src/pede/
   transform.py              todas as regras de tratamento (pandas puro, testável)
   dicionario.py             dicionário de dados (vira COMMENT nas colunas = contexto do Genie)
@@ -42,6 +46,20 @@ docs/
 | `pede_gold` | `risco_backtest` | Validação histórica da regra de priorização |
 | `pede_gold` | `vw_alunos_prioritarios` | Alunos de prioridade Crítica/Alta no ano mais recente |
 | `pede_gold` | `mv_indicadores` | Metric view com as métricas oficiais (uma definição para dashboard e Genie) |
+
+## Dashboard
+
+**Passos Mágicos · PEDE 2022-2025** (AI/BI Dashboard), 5 páginas ligadas às perguntas de negócio:
+
+| Página | Perguntas | Conteúdo |
+|---|---|---|
+| 1. Visão geral | P1 | KPIs, INDE por etapa, pedras, níveis de defasagem |
+| 2. Desempenho e engajamento | P2, P3, P7, P8 | IDA por etapa, tendência individual do INDE, IEG × IDA/IPV, correlações |
+| 3. Autoavaliação e psicossocial | P4, P5, P6 | Perfil de autoavaliação, IAA × IDA, IPP × IAN, IPS |
+| 4. Risco e prioridade | P9 | Regra de risco, validação histórica, lista de acompanhamento |
+| 5. Trajetória e efetividade | P10 | Transição entre pedras, INDE por tempo no programa |
+
+O painel é gerado por código (`dashboards/gerar_painel.py`) e publicado pelo notebook 04, então fica versionado.
 
 ## Principais achados de qualidade
 

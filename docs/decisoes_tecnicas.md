@@ -13,7 +13,7 @@ Excel (4 abas) ──► Volume UC (raw) ──► pede_bronze.pede_AAAA ──�
 
 - **Bronze**: uma tabela por aba, tudo como texto, só os nomes de colunas são padronizados. Permite auditar a origem.
 - **Silver**: uma tabela longa (`id_aluno`, `ano`), tipada, com regras de negócio, trajetória e flags de qualidade.
-- **Gold**: tabelas/visões agregadas para o dashboard e o Genie (próxima etapa).
+- **Gold**: tabelas/visões agregadas para o dashboard e o Genie.
 - O código de regras é Python/pandas puro (sem Spark), para ser testável localmente. A base é pequena (~4 mil linhas),
   então pandas no driver é suficiente e mais simples.
 
@@ -64,6 +64,16 @@ alunos estão em Quartzo no ano seguinte. Score ≥ 2 sinaliza 22% dos alunos e 
 Outras variáveis testadas e descartadas: IPS e IAA (a relação com o resultado seguinte é fraca e de sinal invertido)
 e queda do INDE no ano anterior (não melhorou a regra).
 Em 2025, 311 alunos (30%) estão em prioridade Alta ou Crítica (`vw_alunos_prioritarios`).
+
+## Dashboard
+
+- Gerado por código (`dashboards/gerar_painel.py` → `painel_pede.json`) e publicado via Databricks SDK
+  (`notebooks/04_dashboard.py`): o painel é versionado no GitHub e pode ser recriado em outro workspace.
+- Todos os gráficos de alunos usam a base analítica (`flag_base_analitica`); percentuais são médias de
+  indicadores 0/1, então respeitam qualquer filtro.
+- Cores fixas com significado: Quartzo/Crítica/Severa/Piora em vermelho, Topázio em azul, Em fase/Melhora/Baixa
+  em verde. As pedras aparecem na ordem do INDE (1. Quartzo … 4. Topázio).
+- P6 (IPP × IAN) começa em 2023, porque não há IPP em 2022; P7 não mostra a correlação do IPV com ele mesmo.
 
 ## Validações automatizadas
 

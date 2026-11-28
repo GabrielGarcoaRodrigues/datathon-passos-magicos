@@ -19,15 +19,20 @@ from databricks.sdk import WorkspaceClient
 
 w = WorkspaceClient()
 
-def ler(caminho, tentativas=6):
-    # leitura de arquivos do Git folder pode falhar de forma intermitente logo após um pull
+def ler(caminho, tentativas=3):
+    # A leitura de arquivos do Git folder pelo sistema de arquivos pode falhar (OSError Errno 5).
+    # Nesse caso, baixa o mesmo arquivo pela API do workspace.
     for i in range(tentativas):
         try:
             with open(caminho, encoding="utf-8") as f:
                 return f.read()
         except OSError as e:
             print(f"tentativa {i + 1}: {e}")
-            time.sleep(5)
+            time.sleep(3)
+    if caminho.startswith("/Workspace/"):
+        with w.workspace.download(caminho[len("/Workspace"):]) as f:
+            print("lido pela API do workspace")
+            return f.read().decode("utf-8")
     raise RuntimeError(f"Não foi possível ler {caminho}")
 
 definicao = ler(JSON_ALTERNATIVO or os.path.abspath("../dashboards/painel_pede.json"))
