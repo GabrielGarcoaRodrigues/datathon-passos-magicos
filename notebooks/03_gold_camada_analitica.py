@@ -26,7 +26,19 @@ CATALOGO = dbutils.widgets.get("catalogo")
 
 import os, sys
 sys.path.append(os.path.abspath("../src"))
-from pede import dicionario as dic
+
+def importar(modulo, tentativas=6):
+    """Importa src/pede/<modulo>.py. Logo após clonar/atualizar o Git folder, a leitura de arquivos .py do
+    workspace pode falhar de forma intermitente (OSError Errno 5); por isso tentamos algumas vezes."""
+    import importlib, time
+    for i in range(tentativas):
+        try:
+            return importlib.import_module(f"pede.{modulo}")
+        except OSError as e:
+            print(f"tentativa {i + 1}: {e}")
+            time.sleep(5)
+    raise RuntimeError(f"Não foi possível ler src/pede/{modulo}.py. Abra o arquivo no editor e rode de novo.")
+dic = importar("dicionario")
 
 spark.sql(f"USE CATALOG {CATALOGO}")
 spark.sql("USE SCHEMA pede_gold")

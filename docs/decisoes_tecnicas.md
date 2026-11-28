@@ -35,6 +35,36 @@ Excel (4 abas) ──► Volume UC (raw) ──► pede_bronze.pede_AAAA ──�
 | 12 | **Nomes reais de avaliadores na aba 2025.** | Colunas `Avaliador1..6`. | Não levados para a silver; base original fora do GitHub (`.gitignore`). |
 | 13 | Universitários/formados sem indicadores. | 2023/2024. | `flag_universitario_ou_formado` para filtrar em análises de desempenho. |
 
+## Camada gold
+
+- **Base analítica** (`flag_base_analitica`): programa regular com INDE, excluindo universitários/formados e a
+  Casa Mágica 2025 (INDE com fórmula própria). Todas as médias e KPIs usam esse filtro. Em 2022–2025: 860 / 931 / 1.054 / 1.032 alunos.
+- **Comparação entre anos** por `etapa_ensino`, nunca por número de fase (reestruturação de 2025).
+- **Metric view** `mv_indicadores`: cada métrica (INDE médio, % defasagem severa, % Quartzo...) tem uma única
+  definição, usada pelo dashboard e pelo Genie. Isso evita respostas diferentes para a mesma pergunta.
+- **Classificações derivadas** para responder às perguntas de negócio: faixa de IEG/IDA (P3), perfil de
+  autoavaliação = IAA − média(IDA, IEG) (P4), IPP × IAN (P6) e tendência do INDE vs. ano anterior (P2).
+
+### Regra de priorização (pergunta 9)
+
+Cinco sinais, 1 ponto cada: **IEG < 7, IDA < 5, IPV < 7, defasagem ≤ −2, pedra Quartzo**. Os limiares ficam
+próximos do 1º quartil de cada indicador na base analítica (IEG 7,6; IPV 6,8; IDA 5,0).
+
+| Score | Prioridade | Alunos (2022–2024) | % em Quartzo no ano seguinte |
+|---|---|---|---|
+| 0 | 4 - Baixa | 1.219 | 3,9% |
+| 1 | 3 - Atenção | 440 | 11,6% |
+| 2 | 2 - Alta | 183 | 30,6% |
+| 3 | 1 - Crítica | 79 | 39,2% |
+| 4 | 1 - Crítica | 59 | 52,5% |
+| 5 | 1 - Crítica | 16 | 62,5% |
+
+O risco cresce de forma monotônica e o padrão se repete em cada ano isoladamente. Base de referência: 11,4% dos
+alunos estão em Quartzo no ano seguinte. Score ≥ 2 sinaliza 22% dos alunos e captura ~52% dos que vão para Quartzo.
+Outras variáveis testadas e descartadas: IPS e IAA (a relação com o resultado seguinte é fraca e de sinal invertido)
+e queda do INDE no ano anterior (não melhorou a regra).
+Em 2025, 311 alunos (30%) estão em prioridade Alta ou Crítica (`vw_alunos_prioritarios`).
+
 ## Validações automatizadas
 
 Executadas em `notebooks/02_silver_tratamento.py` e gravadas em `pede_silver.dq_checagens`:
@@ -44,7 +74,11 @@ Executadas em `notebooks/02_silver_tratamento.py` e gravadas em `pede_silver.dq_
 - IAN coerente com a defasagem (Tabela 41) — 100% em todos os anos;
 - % de INDE divergente do recalculado;
 - % de nulos por indicador e ano;
-- qualidade da ligação 2024→2025.
+- qualidade da ligação 2024→2025;
+- gold: mesma contagem de linhas da silver, KPIs consistentes com a fato e todo aluno da base analítica com prioridade.
+
+Os números da gold foram conferidos contra um cálculo independente em pandas: KPIs anuais, backtest e lista de
+prioritários batem exatamente.
 
 ## Limitações de interpretação (para o Genie e para a apresentação)
 

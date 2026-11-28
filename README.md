@@ -10,6 +10,7 @@ AI/BI Dashboard e Genie como analista conversacional).
 notebooks/
   01_bronze_ingestao.py     Excel -> Volume -> tabelas bronze (uma por ano)
   02_silver_tratamento.py   bronze -> pede_silver.aluno_ano + checagens de qualidade
+  03_gold_camada_analitica.py silver -> tabelas gold, regra de risco e metric view
 src/pede/
   transform.py              todas as regras de tratamento (pandas puro, testável)
   dicionario.py             dicionário de dados (vira COMMENT nas colunas = contexto do Genie)
@@ -34,7 +35,13 @@ docs/
 | `pede_silver` | `aluno_ano` | 1 linha por aluno × ano, tipada e documentada |
 | `pede_silver` | `cruzamento_ra_2025` | Ligação dos RAs renumerados de 2025 aos de 2024 |
 | `pede_silver` | `dq_checagens` | Resultado das checagens de qualidade |
-| `pede_gold` | *(próxima etapa)* | Métricas para dashboard e Genie |
+| `pede_gold` | `fato_aluno_ano` | Tabela principal do Genie: aluno × ano + classificações e score de risco |
+| `pede_gold` | `kpi_anual`, `kpi_ano_etapa` | KPIs por ano e por etapa de ensino |
+| `pede_gold` | `correlacao_indicadores` | Correlação de cada indicador com INDE e IPV, por ano |
+| `pede_gold` | `transicao_pedra` | Pedra no ano seguinte (ou saída da base) |
+| `pede_gold` | `risco_backtest` | Validação histórica da regra de priorização |
+| `pede_gold` | `vw_alunos_prioritarios` | Alunos de prioridade Crítica/Alta no ano mais recente |
+| `pede_gold` | `mv_indicadores` | Metric view com as métricas oficiais (uma definição para dashboard e Genie) |
 
 ## Principais achados de qualidade
 

@@ -61,7 +61,19 @@ import pandas as pd
 
 # o código de tratamento fica em src/pede (mesmo código usado nos testes locais)
 sys.path.append(os.path.abspath("../src"))
-from pede import transform as t
+
+def importar(modulo, tentativas=6):
+    """Importa src/pede/<modulo>.py. Logo após clonar/atualizar o Git folder, a leitura de arquivos .py do
+    workspace pode falhar de forma intermitente (OSError Errno 5); por isso tentamos algumas vezes."""
+    import importlib, time
+    for i in range(tentativas):
+        try:
+            return importlib.import_module(f"pede.{modulo}")
+        except OSError as e:
+            print(f"tentativa {i + 1}: {e}")
+            time.sleep(5)
+    raise RuntimeError(f"Não foi possível ler src/pede/{modulo}.py. Abra o arquivo no editor e rode de novo.")
+t = importar("transform")
 
 assert os.path.exists(CAMINHO), f"Arquivo não encontrado em {CAMINHO}. Faça o upload para o volume 'raw'."
 abas = pd.read_excel(CAMINHO, sheet_name=None)
