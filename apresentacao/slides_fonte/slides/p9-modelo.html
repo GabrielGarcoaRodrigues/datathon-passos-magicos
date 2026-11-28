@@ -1,0 +1,24 @@
+<section id="p9-modelo" class="alt">
+<div class="head">
+<p class="eyebrow">P9 · Viabilidade de um modelo preditivo</p>
+<h2>Um modelo é viável, mas hoje ganha pouco sobre a regra simples</h2>
+</div>
+<div class="row">
+<div class="col grow">
+<table>
+<tr><th style="width:40%">Método (teste 2024 → 2025)</th><th style="text-align:right">AUC</th><th style="text-align:right">Acerto nos 18% sinalizados</th><th style="text-align:right">Casos encontrados</th></tr>
+<tr class="hl"><td><b>Regra dos 5 sinais</b></td><td style="text-align:right">0,85</td><td style="text-align:right">40%</td><td style="text-align:right">55%</td></tr>
+<tr><td>INDE atual</td><td style="text-align:right">0,87</td><td style="text-align:right">42%</td><td style="text-align:right">58%</td></tr>
+<tr><td>Regressão logística</td><td style="text-align:right">0,87</td><td style="text-align:right">45%</td><td style="text-align:right">62%</td></tr>
+<tr><td>Gradient boosting</td><td style="text-align:right">0,85</td><td style="text-align:right">43%</td><td style="text-align:right">59%</td></tr>
+</table>
+<p class="note">Alvo: estar em Quartzo no ano seguinte. Treino nas transições 2022→2023 e 2023→2024 (1.248); teste em 2024→2025 (748 alunos, 13,4% em Quartzo). Validação temporal, sem misturar anos.</p>
+</div>
+<div class="col" style="width:520px">
+<div class="card"><p class="mid">+5 p.p.</p><p class="label">de acerto do melhor modelo sobre a regra, com a mesma quantidade de alunos sinalizados</p></div>
+<div class="card blue"><h3>Recomendação</h3><p>Manter a regra, que é explicável, e treinar o modelo de novo quando a PEDE 2026 trouxer a 4ª transição.</p></div>
+</div>
+</div>
+<div class="foot"><p>analises/analise_apresentacao.py · scikit-learn · variáveis: indicadores, defasagem, fase, idade, histórico</p><p class="pg"></p></div>
+<aside>Testamos o que o enunciado pede: se a estrutura temporal permite um modelo. Permite, com validação honesta, treinando no passado e testando no ano seguinte. A regressão logística acerta um pouco mais, 45% contra 40% da regra, mas com só duas transições de treino o ganho é pequeno e menos explicável para a equipe. A regra continua sendo a ferramenta do dia a dia.</aside>
+</section>

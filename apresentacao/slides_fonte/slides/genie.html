@@ -1,0 +1,32 @@
+<section id="genie" class="dark" data-section="Genie como analista conversacional e sua validação">
+<div class="head">
+<p class="eyebrow">Genie · analista conversacional</p>
+<h2>A equipe pergunta em português e recebe o número certo</h2>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px">
+<div class="card" style="background:#26394C;border-color:#3A5068">
+<h3>Contexto semântico</h3>
+<p class="label" style="color:#C3CFDA">7 tabelas gold e 1 metric view, todas as colunas comentadas, 16 regras de negócio, glossário oficial dos indicadores</p>
+</div>
+<div class="card" style="background:#26394C;border-color:#3A5068">
+<h3>Uso guiado</h3>
+<p class="label" style="color:#C3CFDA">6 perguntas sugeridas na tela e 4 exemplos SQL diferentes das perguntas de teste</p>
+</div>
+<div class="card accent">
+<h3>Validação</h3>
+<p class="mid">8 de 8</p>
+<p class="label" style="color:#1C2B3A">respostas iguais ao SQL de referência, 2 delas além do dashboard</p>
+</div>
+</div>
+<div class="col" style="gap:16px">
+<h3>Erros de interpretação encontrados e corrigidos nas instruções</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 48px">
+<p>1. Chamou o IPP de “Protagonismo” → glossário oficial</p>
+<p>2. Atribuiu à escola privada o INDE maior → sem causalidade</p>
+<p>3. Usou o denominador errado em um % → denominador explícito</p>
+<p>4. Generalizou a chance de Quartzo → valor por score</p>
+</div>
+</div>
+<div class="foot"><p>genie/validacao_genie.md · consultas_referencia.sql</p><p class="pg"></p></div>
+<aside>O Genie foi configurado sobre a camada gold, com regras de negócio e glossário. Validamos 8 perguntas comparando com SQL escrito à mão: todos os números bateram. Os erros foram de interpretação, como nomear errado o IPP ou sugerir causa, e foram corrigidos com quatro novas instruções e testados de novo.</aside>
+</section>

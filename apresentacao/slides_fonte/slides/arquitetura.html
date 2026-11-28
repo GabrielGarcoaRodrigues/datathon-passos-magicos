@@ -1,0 +1,22 @@
+<section id="arquitetura" class="alt">
+<div class="head">
+<p class="eyebrow">Solução no Databricks</p>
+<h2>Da planilha ao analista conversacional, tudo reproduzível</h2>
+</div>
+<div class="flow">
+<div class="step b"><h3>Bronze</h3><p class="label" style="font-size:28px">Cópia fiel das 4 abas da planilha PEDE, em texto, com origem e data de carga</p></div>
+<x-connector class="arrow"></x-connector>
+<div class="step s"><h3>Silver</h3><p class="label" style="font-size:28px">aluno_ano: 1 linha por aluno e ano, tipada, 13 correções de qualidade, trajetória</p></div>
+<x-connector class="arrow"></x-connector>
+<div class="step g"><h3>Gold</h3><p class="label" style="font-size:28px">Fato aluno-ano, KPIs, correlações, transições, risco e metric view</p></div>
+<x-connector class="arrow"></x-connector>
+<div class="step o"><h3>Consumo</h3><p class="label" style="font-size:28px">Dashboard AI/BI (5 páginas) e Genie (validado 8 de 8)</p></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px">
+<div class="card"><h3>Uma definição por métrica</h3><p class="label" style="font-size:28px">A metric view garante que dashboard e Genie calculem o mesmo número</p></div>
+<div class="card"><h3>Versionado no GitHub</h3><p class="label" style="font-size:28px">Notebooks 01 a 04, painel gerado por código e testes do tratamento</p></div>
+<div class="card"><h3>Pronto para 2026</h3><p class="label" style="font-size:28px">Nova aba da PEDE entra pelo mesmo pipeline, sem retrabalho manual</p></div>
+</div>
+<div class="foot"><p>Unity Catalog: workspace.pede_bronze · pede_silver · pede_gold</p><p class="pg"></p></div>
+<aside>A arquitetura medalhão separa a cópia fiel (bronze), o dado tratado (silver) e as tabelas prontas para negócio (gold). O dashboard e o Genie leem só a gold. Tudo está no GitHub e roda de ponta a ponta pelos notebooks 01 a 04.</aside>
+</section>

@@ -27,6 +27,11 @@ genie/
 docs/
   decisoes_tecnicas.md      achados nos dados, decisões e limitações
   guia_databricks.md        passo a passo para reproduzir no Databricks Free Edition
+analises/
+  analise_apresentacao.py   números da apresentação (P1 a P11) e teste do modelo preditivo (P9)
+apresentacao/
+  README.md                 roteiro do deck e resultado da viabilidade do modelo preditivo
+  slides_fonte/             fonte dos 21 slides (com notas do apresentador)
 ```
 
 ## Como reproduzir
@@ -71,6 +76,13 @@ Espaço **Analista PEDE · Passos Mágicos** sobre as tabelas gold. Tem instruç
 comparação por etapa, regra de risco, glossário dos indicadores, sem causalidade), 6 perguntas sugeridas e 4 exemplos
 SQL. Validado com 8 perguntas contra SQL de referência, 2 delas além do dashboard. Os 8 números bateram, e os erros
 de interpretação encontrados foram corrigidos nas instruções. Ver [genie/validacao_genie.md](genie/validacao_genie.md).
+
+## Apresentação
+
+Deck gerencial de 21 slides em [apresentacao/](apresentacao/), com storytelling das perguntas P1 a P11,
+recomendações priorizadas e limitações. Os números vêm de `analises/analise_apresentacao.py`
+(`python analises/analise_apresentacao.py`). P9: um modelo preditivo é viável (AUC 0,87 no teste 2024→2025), mas
+ganha pouco sobre a regra de 5 sinais; recomendação de manter a regra e retreinar com a PEDE 2026.
 
 ## Principais achados de qualidade
 
