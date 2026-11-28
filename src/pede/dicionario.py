@@ -86,3 +86,47 @@ COLUNAS_SILVER = {
     "presente_ano_seguinte": "Verdadeiro se o aluno aparece na base no ano seguinte (permanência). "
                              "Nulo em 2025 (ainda não se sabe).",
 }
+
+# ---------------------------------------------------------------------------
+# Camada GOLD
+# ---------------------------------------------------------------------------
+TABELA_FATO = (
+    "Tabela principal para análise e para o Genie: uma linha por aluno por ano (PEDE 2022-2025), "
+    "com indicadores, classificações derivadas e sinais de risco. "
+    "Para análises de desempenho filtre flag_base_analitica = true (exclui universitários/formados e a Casa Mágica 2025, "
+    "que têm indicadores diferentes). Para comparar anos use etapa_ensino, não fase_num."
+)
+
+COLUNAS_GOLD = {
+    "fase_label": "Nome da fase para exibição: ALFA, Fase 1, Fase 2...",
+    "pedra_ordem": "Ordem da pedra: 1 Quartzo, 2 Ágata, 3 Ametista, 4 Topázio.",
+    "flag_base_analitica": "Verdadeiro para alunos do programa regular (Alfa a Fase 10, exceto Casa Mágica 2025) com INDE. "
+                           "Use este filtro em médias de indicadores e comparações de desempenho.",
+    "faixa_ieg": "Faixa de engajamento: 'Alto' (IEG >= 9), 'Médio' (7 a 9), 'Baixo' (< 7).",
+    "faixa_ida": "Faixa de desempenho acadêmico: 'Alto' (IDA >= 8), 'Médio' (5 a 8), 'Baixo' (< 5).",
+    "gap_autoavaliacao": "IAA menos a média de IDA e IEG. Positivo = aluno se avalia acima do que entrega.",
+    "perfil_autoavaliacao": "'Superestima' (gap >= 2), 'Subestima' (gap <= -2) ou 'Coerente'.",
+    "sinal_ipp_ian": "Comparação da avaliação psicopedagógica (IPP) com a defasagem (IAN): "
+                     "'Reforça defasagem' (IAN < 10 e IPP < 7), 'IPP baixo sem defasagem' (IAN = 10 e IPP < 7), "
+                     "'IPP alto com defasagem severa' (IAN = 2,5 e IPP >= 8), 'Coerente' ou 'Sem IPP'.",
+    "tendencia_inde": "Mudança do INDE vs. ano anterior: 'Melhora' (>= +0,5), 'Piora' (<= -0,5), 'Estável' "
+                      "ou nulo (sem ano anterior).",
+    "sinal_ieg_baixo": "1 se IEG < 7 (engajamento baixo).",
+    "sinal_ida_baixo": "1 se IDA < 5 (desempenho acadêmico baixo).",
+    "sinal_ipv_baixo": "1 se IPV < 7 (longe do ponto de virada).",
+    "sinal_defasagem_severa": "1 se defasagem <= -2 (2 ou mais anos atrás da fase ideal).",
+    "sinal_quartzo": "1 se a pedra atual é Quartzo.",
+    "score_risco": "Soma dos 5 sinais de risco (0 a 5). Regra validada: a chance de o aluno estar em Quartzo no "
+                   "ano seguinte sobe de ~4% (score 0) para ~60% (score 5). Ver tabela risco_backtest.",
+    "prioridade": "Prioridade de acompanhamento: '1 - Crítica' (score >= 3), '2 - Alta' (2), "
+                  "'3 - Atenção' (1), '4 - Baixa' (0). Nulo fora da base analítica.",
+    "motivos_risco": "Lista dos sinais de risco ativos, em texto.",
+    "pedra_ano_seguinte": "Pedra do aluno no ano seguinte (nulo se não há ano seguinte).",
+    "quartzo_ano_seguinte": "Verdadeiro se o aluno está em Quartzo no ano seguinte (alvo do backtest da regra).",
+}
+
+# colunas da silver que NÃO vão para a fato (técnicas ou redundantes para o gestor)
+COLUNAS_SILVER_FORA_DA_FATO = [
+    "ra_original", "fase_original", "fase_ideal_texto", "_linha_origem", "dif_inde_recalculado",
+    "inde_recalculado", "rec_avaliador_1", "ano_anterior", "_processado_em",
+]
