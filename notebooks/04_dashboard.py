@@ -10,7 +10,9 @@
 # COMMAND ----------
 
 dbutils.widgets.text("nome", "Passos Mágicos · PEDE 2022-2025", "Nome do dashboard")
+dbutils.widgets.text("json", "", "JSON alternativo (ex.: /Volumes/...); vazio = do repositório")
 NOME = dbutils.widgets.get("nome")
+JSON_ALTERNATIVO = dbutils.widgets.get("json").strip()
 
 import json, os, time
 from databricks.sdk import WorkspaceClient
@@ -28,7 +30,7 @@ def ler(caminho, tentativas=6):
             time.sleep(5)
     raise RuntimeError(f"Não foi possível ler {caminho}")
 
-definicao = ler(os.path.abspath("../dashboards/painel_pede.json"))
+definicao = ler(JSON_ALTERNATIVO or os.path.abspath("../dashboards/painel_pede.json"))
 json.loads(definicao)  # valida o JSON
 
 warehouse = next(iter(w.warehouses.list()))
