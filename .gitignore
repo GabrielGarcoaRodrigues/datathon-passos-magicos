@@ -1,0 +1,8 @@
+# Dados e materiais da FIAP nao vao para o GitHub (base contem nomes de avaliadores em 2025)
+*.xlsx
+*.pdf
+data/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/

@@ -1,0 +1,5 @@
+# Para rodar os testes localmente (no Databricks so e preciso o openpyxl, instalado pelo notebook 01)
+pandas>=1.5
+numpy
+openpyxl==3.1.5
+pytest

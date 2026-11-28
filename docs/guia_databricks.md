@@ -1,0 +1,56 @@
+# Guia passo a passo no Databricks Free Edition
+
+## 1. Publicar o código no GitHub (uma vez)
+
+1. Crie um repositório **público** no GitHub (ex.: `datathon-passos-magicos`), sem README.
+2. Na pasta do projeto, rode:
+   ```
+   git add .
+   git commit -m "Ingestão bronze e tratamento silver"
+   git remote add origin https://github.com/<seu-usuario>/datathon-passos-magicos.git
+   git push -u origin main
+   ```
+   A planilha e os PDFs **não** sobem (estão no `.gitignore`).
+
+## 2. Trazer o repositório para o Databricks
+
+1. Menu lateral **Workspace** → sua pasta de usuário → botão **Create** → **Git folder**.
+2. Cole a URL do repositório e confirme. A pasta `datathon-passos-magicos` aparece com `notebooks/`, `src/` etc.
+3. Para depois enviar alterações feitas no Databricks, configure o token do GitHub em
+   **Settings → Linked accounts → Git integration**.
+
+## 3. Rodar a ingestão (bronze)
+
+1. Abra `notebooks/01_bronze_ingestao`.
+2. No seletor de computação (canto superior direito), escolha **Serverless**.
+3. Rode as células até **"Setup: schemas e volume"** (inclusive). Isso cria os schemas `pede_bronze`,
+   `pede_silver`, `pede_gold` e o volume `raw`.
+4. Menu **Catalog** → `workspace` → `pede_bronze` → **Volumes** → `raw` → **Upload to this volume** →
+   envie `BASE DE DADOS PEDE - DATATHON.xlsx`.
+5. Volte ao notebook e clique em **Run all**. A última célula deve mostrar "Bronze OK".
+
+## 4. Rodar o tratamento (silver)
+
+1. Abra `notebooks/02_silver_tratamento` (Serverless) → **Run all**.
+2. Confira:
+   - a tabela de checagens de qualidade (o único ALERTA esperado é "% nulos ipp 2022", porque o IPP não existe em 2022);
+   - a tabela de transição de fases 2024→2025 (os números devem andar "para frente");
+   - a mensagem final "Silver OK".
+3. Em **Catalog** → `pede_silver` → `aluno_ano`, verifique que as colunas têm descrições (aba *Overview*).
+   Essas descrições são o contexto que o Genie vai ler.
+
+## 5. Evidências para a entrega
+
+Tire prints de:
+- Catalog mostrando os 3 schemas e as tabelas;
+- resultado da tabela `pede_silver.dq_checagens`;
+- aba *Overview* de `aluno_ano` com os comentários das colunas.
+
+## Problemas comuns
+
+| Erro | Solução |
+|---|---|
+| `ModuleNotFoundError: pede` | O notebook precisa estar dentro do Git folder (o código busca `../src`). Não importe o notebook avulso. |
+| `Arquivo não encontrado em /Volumes/...` | Confira o nome exato do arquivo no volume ou ajuste o widget **Arquivo no volume** no topo do notebook. |
+| `CATALOG workspace not found` | Em **Catalog**, veja o nome do seu catálogo e mude o widget **Catálogo**. |
+| Erro no `%pip install` | Verifique se o notebook está em **Serverless** e rode de novo. |
