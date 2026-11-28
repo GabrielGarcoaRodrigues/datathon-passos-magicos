@@ -56,18 +56,29 @@
 3. Páginas: 1. Visão geral · 2. Desempenho e engajamento · 3. Autoavaliação e psicossocial ·
    4. Risco e prioridade (com a lista de alunos) · 5. Trajetória e efetividade.
 
-## 7. Atualizar o código vindo do GitHub
+## 7. Configurar o Genie
+
+1. Menu **Genie Agents** → **New** → **Select tables manually** → busque `pede_gold` e marque as 7 tabelas e a
+   metric view `mv_indicadores` → **Create manually**.
+2. **Configure → Instructions:** cole o bloco de instruções de [`genie/instrucoes_genie.md`](../genie/instrucoes_genie.md) → Save.
+3. **Configure → Examples → Add → Example query:** cadastre os 4 exemplos SQL do mesmo arquivo.
+4. **Configure → About:** nome, descrição e *Common questions* (as 6 perguntas sugeridas).
+5. Valide com as perguntas de [`genie/consultas_referencia.sql`](../genie/consultas_referencia.sql), comparando com o SQL
+   rodado no SQL Editor. Registre em `genie/validacao_genie.md`.
+
+## 8. Atualizar o código vindo do GitHub
 
 No Git folder, clique no nome do branch (`main`) → **Pull**. Se aparecer *"This folder could not be read as a
 Git repository"*, crie um novo Git folder com a mesma URL (outro nome) e mande o antigo para a lixeira.
 
-## 8. Evidências para a entrega
+## 9. Evidências para a entrega
 
 Tire prints de:
 - Catalog mostrando os 3 schemas e as tabelas;
 - resultado da tabela `pede_silver.dq_checagens`;
 - aba *Overview* de `aluno_ano` com os comentários das colunas;
-- cada página do dashboard publicado.
+- cada página do dashboard publicado;
+- as respostas do Genie às perguntas de validação (com o "Show code" aberto) e a aba Instructions.
 
 ## Problemas comuns
 

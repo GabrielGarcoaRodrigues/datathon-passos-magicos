@@ -473,7 +473,7 @@
         "showTitle": true,
         "title": "% defasagem severa",
         "showDescription": true,
-        "description": "2+ anos atrás da fase ideal"
+        "description": "3+ anos atrás da fase ideal (defasagem < -2)"
        }
       }
      },
@@ -759,7 +759,7 @@
         "showTitle": true,
         "title": "P1 · Nível de defasagem (IAN) por ano",
         "showDescription": true,
-        "description": "Em fase: defasagem >= 0 · Moderada: -1 a -2 · Severa: < -2"
+        "description": "Em fase: defasagem >= 0 · Moderada: -1 ou -2 · Severa: 3+ anos de atraso"
        }
       }
      },

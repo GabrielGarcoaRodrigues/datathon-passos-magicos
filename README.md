@@ -20,6 +20,10 @@ src/pede/
   dicionario.py             dicionário de dados (vira COMMENT nas colunas = contexto do Genie)
 tests/
   test_transform.py         testes das regras contra a planilha original
+genie/
+  instrucoes_genie.md       configuração do espaço Genie (instruções, perguntas sugeridas, exemplos SQL)
+  consultas_referencia.sql  SQL de referência das perguntas de validação
+  validacao_genie.md        registro da validação (8/8 corretas) e ajustes feitos
 docs/
   decisoes_tecnicas.md      achados nos dados, decisões e limitações
   guia_databricks.md        passo a passo para reproduzir no Databricks Free Edition
@@ -60,6 +64,13 @@ docs/
 | 5. Trajetória e efetividade | P10 | Transição entre pedras, INDE por tempo no programa |
 
 O painel é gerado por código (`dashboards/gerar_painel.py`) e publicado pelo notebook 04, então fica versionado.
+
+## Genie
+
+Espaço **Analista PEDE · Passos Mágicos** sobre as tabelas gold. Tem instruções de negócio (base analítica,
+comparação por etapa, regra de risco, glossário dos indicadores, sem causalidade), 6 perguntas sugeridas e 4 exemplos
+SQL. Validado com 8 perguntas contra SQL de referência, 2 delas além do dashboard. Os 8 números bateram, e os erros
+de interpretação encontrados foram corrigidos nas instruções. Ver [genie/validacao_genie.md](genie/validacao_genie.md).
 
 ## Principais achados de qualidade
 
