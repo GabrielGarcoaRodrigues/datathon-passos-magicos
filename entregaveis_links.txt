@@ -1,0 +1,28 @@
+DATATHON FIAP POSTECH - FASE 5 - ASSOCIACAO PASSOS MAGICOS (PEDE 2022-2025)
+Grupo: [nomes do grupo]
+
+1. Repositorio GitHub (codigo, notebooks, camada analitica, documentacao)
+   https://github.com/GabrielGarcoaRodrigues/datathon-passos-magicos
+
+2. Camada analitica (Databricks, Unity Catalog)
+   Schemas workspace.pede_bronze, workspace.pede_silver e workspace.pede_gold
+   Codigo: notebooks/01 a 03 no repositorio
+   Decisoes e achados de qualidade: docs/decisoes_tecnicas.md
+
+3. AI/BI Dashboard (publicado)
+   https://dbc-2d3f4306-10e5.cloud.databricks.com/dashboardsv3/01f1ead4afcc1dc79daafb2acf3065eb/published
+
+4. Genie configurado - "Analista PEDE · Passos Magicos"
+   https://dbc-2d3f4306-10e5.cloud.databricks.com/genie/rooms/01f1ead678fb154487ab12a6a416482f
+   Configuracao: genie/instrucoes_genie.md
+
+5. Registro de validacao do Genie (8 de 8 perguntas corretas)
+   https://github.com/GabrielGarcoaRodrigues/datathon-passos-magicos/blob/main/genie/validacao_genie.md
+   SQL de referencia: genie/consultas_referencia.sql
+
+6. Apresentacao gerencial (21 slides)
+   https://claude.ai/artifact/KcUQMG7FpaurLCWmrZAtoh
+   PDF/PPTX: apresentacao/ no repositorio
+
+7. Video (ate 5 minutos)
+   [link do video]
