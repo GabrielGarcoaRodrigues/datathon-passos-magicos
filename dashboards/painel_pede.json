@@ -1,0 +1,2795 @@
+{
+ "datasets": [
+  {
+   "name": "fato",
+   "displayName": "Alunos (base analítica)",
+   "queryLines": [
+    "SELECT *,\n  CASE WHEN pedra = 'Topázio' THEN 100 ELSE 0 END            AS pct_topazio,\n  CASE WHEN pedra = 'Quartzo' THEN 100 ELSE 0 END            AS pct_quartzo,\n  CASE WHEN nivel_defasagem = 'Severa' THEN 100 ELSE 0 END   AS pct_def_severa,\n  CASE WHEN nivel_defasagem = 'Em fase' THEN 100 ELSE 0 END  AS pct_em_fase,\n  CASE WHEN score_risco >= 2 THEN 100 ELSE 0 END             AS pct_prioridade,\n  CASE WHEN score_risco >= 3 THEN 1 ELSE 0 END               AS eh_critico,\n  CASE WHEN score_risco = 2 THEN 1 ELSE 0 END                AS eh_alto\nFROM workspace.pede_gold.fato_aluno_ano\nWHERE flag_base_analitica"
+   ]
+  },
+  {
+   "name": "corr",
+   "displayName": "Correlação dos indicadores",
+   "queryLines": [
+    "SELECT * FROM workspace.pede_gold.correlacao_indicadores"
+   ]
+  },
+  {
+   "name": "backtest",
+   "displayName": "Backtest da regra de risco",
+   "queryLines": [
+    "SELECT * FROM workspace.pede_gold.risco_backtest WHERE ano = '2022-2024'"
+   ]
+  },
+  {
+   "name": "transicao",
+   "displayName": "Transição de pedras",
+   "queryLines": [
+    "SELECT * FROM workspace.pede_gold.transicao_pedra"
+   ]
+  },
+  {
+   "name": "prior",
+   "displayName": "Alunos prioritários",
+   "queryLines": [
+    "SELECT * FROM workspace.pede_gold.vw_alunos_prioritarios ORDER BY score_risco DESC, inde"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "visao_geral",
+   "displayName": "1. Visão geral",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "txt_01",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Passos Mágicos · PEDE 2022–2025",
+        "Visão executiva do desenvolvimento educacional dos alunos do programa regular (Alfa a Fase 10).",
+        "**Como ler:** indicadores de 0 a 10 (maior = melhor). Comparações entre anos usam *etapa de ensino*, porque as fases foram renumeradas em 2025."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_02",
+      "queries": [
+       {
+        "name": "f_ano_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "ano",
+          "displayName": "Ano",
+          "queryName": "f_ano_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Ano"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 2,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_03",
+      "queries": [
+       {
+        "name": "f_etapa_ensino_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "etapa_ensino",
+          "displayName": "Etapa de ensino",
+          "queryName": "f_etapa_ensino_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Etapa de ensino"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 2,
+      "width": 2,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_04",
+      "queries": [
+       {
+        "name": "f_genero_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "genero",
+           "expression": "`genero`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "genero",
+          "displayName": "Gênero",
+          "queryName": "f_genero_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Gênero"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 2,
+      "width": 1,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_05",
+      "queries": [
+       {
+        "name": "f_tipo_instituicao_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "tipo_instituicao",
+           "expression": "`tipo_instituicao`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "tipo_instituicao",
+          "displayName": "Tipo de escola",
+          "queryName": "f_tipo_instituicao_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Tipo de escola"
+       }
+      }
+     },
+     "position": {
+      "x": 5,
+      "y": 2,
+      "width": 1,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_06",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "valor",
+           "expression": "COUNT(`id_aluno`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "valor",
+         "displayName": "Alunos"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Alunos"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 3,
+      "width": 1,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_07",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "valor",
+           "expression": "AVG(`inde`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "valor",
+         "displayName": "INDE médio"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "INDE médio",
+        "showDescription": true,
+        "description": "Índice de Desenvolvimento Educacional (0-10)"
+       }
+      }
+     },
+     "position": {
+      "x": 1,
+      "y": 3,
+      "width": 1,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_08",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "valor",
+           "expression": "AVG(`pct_topazio`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "valor",
+         "displayName": "% Topázio"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "% Topázio",
+        "showDescription": true,
+        "description": "Pedra mais alta (INDE >= 8,5)"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 3,
+      "width": 1,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_09",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "valor",
+           "expression": "AVG(`pct_quartzo`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "valor",
+         "displayName": "% Quartzo"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "% Quartzo",
+        "showDescription": true,
+        "description": "Pedra mais baixa (INDE < 6,2)"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 3,
+      "width": 1,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_10",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "valor",
+           "expression": "AVG(`pct_def_severa`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "valor",
+         "displayName": "% defasagem severa"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "% defasagem severa",
+        "showDescription": true,
+        "description": "2+ anos atrás da fase ideal"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 3,
+      "width": 1,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_11",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "valor",
+           "expression": "AVG(`pct_prioridade`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "valor",
+         "displayName": "% prioridade alta/crítica"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "% prioridade alta/crítica",
+        "showDescription": true,
+        "description": "Score de risco >= 2 (ver página Risco)"
+       }
+      }
+     },
+     "position": {
+      "x": 5,
+      "y": 3,
+      "width": 1,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "line_12",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          },
+          {
+           "name": "inde_medio",
+           "expression": "AVG(`inde`)"
+          },
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        },
+        "y": {
+         "fieldName": "inde_medio",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "INDE médio"
+        },
+        "color": {
+         "fieldName": "etapa_ensino",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Etapa"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "INDE médio por etapa de ensino"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 5,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_13",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          },
+          {
+           "name": "alunos",
+           "expression": "COUNT(`id_aluno`)"
+          },
+          {
+           "name": "pedra",
+           "expression": "`pedra`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        },
+        "y": {
+         "fieldName": "alunos",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Alunos"
+        },
+        "color": {
+         "fieldName": "pedra",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Pedra"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Distribuição das pedras por ano"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 5,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_14",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          },
+          {
+           "name": "alunos",
+           "expression": "COUNT(`id_aluno`)"
+          },
+          {
+           "name": "nivel_defasagem",
+           "expression": "`nivel_defasagem`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        },
+        "y": {
+         "fieldName": "alunos",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Alunos"
+        },
+        "color": {
+         "fieldName": "nivel_defasagem",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Defasagem"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P1 · Nível de defasagem (IAN) por ano",
+        "showDescription": true,
+        "description": "Em fase: defasagem >= 0 · Moderada: -1 a -2 · Severa: < -2"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 10,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_15",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          },
+          {
+           "name": "pct_severa",
+           "expression": "AVG(`pct_def_severa`)"
+          },
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "etapa_ensino",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Etapa"
+        },
+        "y": {
+         "fieldName": "pct_severa",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "% defasagem severa"
+        },
+        "color": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P1 · % com defasagem severa por etapa",
+        "showDescription": true,
+        "description": "Grupos que demandam atenção prioritária"
+       },
+       "mark": {
+        "layout": "group"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 10,
+      "width": 3,
+      "height": 5
+     }
+    }
+   ]
+  },
+  {
+   "name": "desempenho",
+   "displayName": "2. Desempenho e engajamento",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "flt_16",
+      "queries": [
+       {
+        "name": "f_ano_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "ano",
+          "displayName": "Ano",
+          "queryName": "f_ano_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Ano"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_17",
+      "queries": [
+       {
+        "name": "f_etapa_ensino_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "etapa_ensino",
+          "displayName": "Etapa de ensino",
+          "queryName": "f_etapa_ensino_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Etapa de ensino"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 0,
+      "width": 2,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_18",
+      "queries": [
+       {
+        "name": "f_genero_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "genero",
+           "expression": "`genero`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "genero",
+          "displayName": "Gênero",
+          "queryName": "f_genero_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Gênero"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 0,
+      "width": 1,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_19",
+      "queries": [
+       {
+        "name": "f_tipo_instituicao_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "tipo_instituicao",
+           "expression": "`tipo_instituicao`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "tipo_instituicao",
+          "displayName": "Tipo de escola",
+          "queryName": "f_tipo_instituicao_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Tipo de escola"
+       }
+      }
+     },
+     "position": {
+      "x": 5,
+      "y": 0,
+      "width": 1,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "line_20",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          },
+          {
+           "name": "ida_medio",
+           "expression": "AVG(`ida`)"
+          },
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        },
+        "y": {
+         "fieldName": "ida_medio",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "IDA médio"
+        },
+        "color": {
+         "fieldName": "etapa_ensino",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Etapa"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P2 · IDA médio por etapa",
+        "showDescription": true,
+        "description": "Desempenho acadêmico: média de Matemática, Português e Inglês"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 1,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_21",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "tendencia_inde",
+           "expression": "`tendencia_inde`"
+          },
+          {
+           "name": "alunos",
+           "expression": "COUNT(`id_aluno`)"
+          },
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "tendencia_inde",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Tendência"
+        },
+        "y": {
+         "fieldName": "alunos",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Alunos"
+        },
+        "color": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P2 · Tendência individual do INDE vs. ano anterior",
+        "showDescription": true,
+        "description": "Melhora/Piora = variação >= 0,5 ponto. Separa tendência consistente de oscilação."
+       },
+       "mark": {
+        "layout": "group"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 1,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_22",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "faixa_ieg",
+           "expression": "`faixa_ieg`"
+          },
+          {
+           "name": "ida_medio",
+           "expression": "AVG(`ida`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "faixa_ieg",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Faixa de IEG"
+        },
+        "y": {
+         "fieldName": "ida_medio",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "IDA médio"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P3 · IDA médio por faixa de engajamento",
+        "showDescription": true,
+        "description": "IEG Alto >= 9 · Médio 7-9 · Baixo < 7"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 6,
+      "width": 2,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_23",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "faixa_ieg",
+           "expression": "`faixa_ieg`"
+          },
+          {
+           "name": "ipv_medio",
+           "expression": "AVG(`ipv`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "faixa_ieg",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Faixa de IEG"
+        },
+        "y": {
+         "fieldName": "ipv_medio",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "IPV médio"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P3 · IPV médio por faixa de engajamento"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 6,
+      "width": 2,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_24",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "faixa_ieg",
+           "expression": "`faixa_ieg`"
+          },
+          {
+           "name": "pct_topazio",
+           "expression": "AVG(`pct_topazio`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "faixa_ieg",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Faixa de IEG"
+        },
+        "y": {
+         "fieldName": "pct_topazio",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "% Topázio"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P3 · % Topázio por faixa de engajamento"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 6,
+      "width": 2,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_25",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "corr",
+         "fields": [
+          {
+           "name": "indicador",
+           "expression": "`indicador`"
+          },
+          {
+           "name": "corr_inde",
+           "expression": "AVG(`correlacao_com_inde`)"
+          },
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "indicador",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Indicador"
+        },
+        "y": {
+         "fieldName": "corr_inde",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Correlação (Pearson)"
+        },
+        "color": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P8 · Correlação de cada indicador com o INDE",
+        "showDescription": true,
+        "description": "Associação, não causa. Parte é mecânica: o INDE é calculado a partir desses indicadores."
+       },
+       "mark": {
+        "layout": "group"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_26",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "corr",
+         "fields": [
+          {
+           "name": "indicador",
+           "expression": "`indicador`"
+          },
+          {
+           "name": "corr_ipv",
+           "expression": "AVG(`correlacao_com_ipv`)"
+          },
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "indicador",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Indicador"
+        },
+        "y": {
+         "fieldName": "corr_ipv",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Correlação (Pearson)"
+        },
+        "color": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P7 · Correlação de cada indicador com o IPV (ponto de virada)"
+       },
+       "mark": {
+        "layout": "group"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 11,
+      "width": 3,
+      "height": 5
+     }
+    }
+   ]
+  },
+  {
+   "name": "psicossocial",
+   "displayName": "3. Autoavaliação e psicossocial",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "flt_27",
+      "queries": [
+       {
+        "name": "f_ano_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "ano",
+          "displayName": "Ano",
+          "queryName": "f_ano_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Ano"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_28",
+      "queries": [
+       {
+        "name": "f_etapa_ensino_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "etapa_ensino",
+          "displayName": "Etapa de ensino",
+          "queryName": "f_etapa_ensino_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Etapa de ensino"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 0,
+      "width": 2,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_29",
+      "queries": [
+       {
+        "name": "f_genero_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "genero",
+           "expression": "`genero`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "genero",
+          "displayName": "Gênero",
+          "queryName": "f_genero_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Gênero"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 0,
+      "width": 1,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_30",
+      "queries": [
+       {
+        "name": "f_tipo_instituicao_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "tipo_instituicao",
+           "expression": "`tipo_instituicao`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "tipo_instituicao",
+          "displayName": "Tipo de escola",
+          "queryName": "f_tipo_instituicao_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Tipo de escola"
+       }
+      }
+     },
+     "position": {
+      "x": 5,
+      "y": 0,
+      "width": 1,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_31",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          },
+          {
+           "name": "alunos",
+           "expression": "COUNT(`id_aluno`)"
+          },
+          {
+           "name": "perfil_autoavaliacao",
+           "expression": "`perfil_autoavaliacao`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        },
+        "y": {
+         "fieldName": "alunos",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Alunos"
+        },
+        "color": {
+         "fieldName": "perfil_autoavaliacao",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Perfil"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P4 · Autoavaliação vs. resultado observado",
+        "showDescription": true,
+        "description": "Superestima: IAA 2+ pontos acima da média de IDA e IEG"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 1,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "scatter_32",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ida",
+           "expression": "`ida`"
+          },
+          {
+           "name": "iaa",
+           "expression": "`iaa`"
+          },
+          {
+           "name": "perfil_autoavaliacao",
+           "expression": "`perfil_autoavaliacao`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "scatter",
+       "encodings": {
+        "x": {
+         "fieldName": "ida",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "IDA"
+        },
+        "y": {
+         "fieldName": "iaa",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "IAA"
+        },
+        "color": {
+         "fieldName": "perfil_autoavaliacao",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Perfil"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P4 · IAA (autoavaliação) x IDA (desempenho)"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 1,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_33",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "sinal_ipp_ian",
+           "expression": "`sinal_ipp_ian`"
+          },
+          {
+           "name": "alunos",
+           "expression": "COUNT(`id_aluno`)"
+          },
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "sinal_ipp_ian",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Situação"
+        },
+        "y": {
+         "fieldName": "alunos",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Alunos"
+        },
+        "color": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P6 · Avaliação psicopedagógica (IPP) x defasagem (IAN)",
+        "showDescription": true,
+        "description": "'IPP baixo sem defasagem' e 'IPP alto com defasagem severa' merecem análise individual"
+       },
+       "mark": {
+        "layout": "group"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 6,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_34",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "tendencia_inde",
+           "expression": "`tendencia_inde`"
+          },
+          {
+           "name": "ips_medio",
+           "expression": "AVG(`ips`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "tendencia_inde",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Tendência do INDE"
+        },
+        "y": {
+         "fieldName": "ips_medio",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "IPS médio"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P5 · IPS médio por tendência do INDE",
+        "showDescription": true,
+        "description": "Avaliação psicossocial das psicólogas"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 6,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "line_35",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          },
+          {
+           "name": "ips_medio",
+           "expression": "AVG(`ips`)"
+          },
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        },
+        "y": {
+         "fieldName": "ips_medio",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "IPS médio"
+        },
+        "color": {
+         "fieldName": "etapa_ensino",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Etapa"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P5 · IPS médio por etapa"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "line_36",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          },
+          {
+           "name": "iaa_medio",
+           "expression": "AVG(`iaa`)"
+          },
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "ano",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Ano"
+        },
+        "y": {
+         "fieldName": "iaa_medio",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "IAA médio"
+        },
+        "color": {
+         "fieldName": "etapa_ensino",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Etapa"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P4 · IAA médio por etapa"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 11,
+      "width": 3,
+      "height": 5
+     }
+    }
+   ]
+  },
+  {
+   "name": "risco",
+   "displayName": "4. Risco e prioridade",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "txt_37",
+      "multilineTextboxSpec": {
+       "lines": [
+        "### Regra de priorização (P9)",
+        "1 ponto para cada sinal: **IEG < 7 · IDA < 5 · IPV < 7 · defasagem ≤ -2 · pedra Quartzo**.",
+        "Prioridade **Crítica** = 3+ sinais · **Alta** = 2 · **Atenção** = 1 · **Baixa** = 0.",
+        "O gráfico ao lado mostra a validação histórica: quanto maior o score, maior a chance de o aluno estar em Quartzo no ano seguinte."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 3,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_38",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "backtest",
+         "fields": [
+          {
+           "name": "score_risco",
+           "expression": "`score_risco`"
+          },
+          {
+           "name": "pct",
+           "expression": "AVG(`pct_quartzo_no_ano_seguinte`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "score_risco",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Score de risco"
+        },
+        "y": {
+         "fieldName": "pct",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "% em Quartzo no ano seguinte"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Validação: % em Quartzo no ano seguinte, por score (2022-2024)"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 0,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_39",
+      "queries": [
+       {
+        "name": "f_ano_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "ano",
+           "expression": "`ano`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "ano",
+          "displayName": "Ano",
+          "queryName": "f_ano_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Ano"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 3,
+      "width": 1,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_40",
+      "queries": [
+       {
+        "name": "f_etapa_ensino_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "f_etapa_ensino_prior",
+        "query": {
+         "datasetName": "prior",
+         "fields": [
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "etapa_ensino",
+          "displayName": "Etapa de ensino",
+          "queryName": "f_etapa_ensino_fato"
+         },
+         {
+          "fieldName": "etapa_ensino",
+          "displayName": "Etapa de ensino",
+          "queryName": "f_etapa_ensino_prior"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Etapa de ensino"
+       }
+      }
+     },
+     "position": {
+      "x": 1,
+      "y": 3,
+      "width": 2,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_41",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "valor",
+           "expression": "SUM(`eh_critico`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "valor",
+         "displayName": "Alunos em prioridade crítica"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Alunos em prioridade crítica"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 4,
+      "width": 1,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_42",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "valor",
+           "expression": "SUM(`eh_alto`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "valor",
+         "displayName": "Alunos em prioridade alta"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Alunos em prioridade alta"
+       }
+      }
+     },
+     "position": {
+      "x": 1,
+      "y": 4,
+      "width": 1,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "kpi_43",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "valor",
+           "expression": "AVG(`pct_prioridade`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "valor",
+         "displayName": "% alta ou crítica"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "% alta ou crítica"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 4,
+      "width": 1,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_44",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          },
+          {
+           "name": "alunos",
+           "expression": "COUNT(`id_aluno`)"
+          },
+          {
+           "name": "prioridade",
+           "expression": "`prioridade`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "etapa_ensino",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Etapa"
+        },
+        "y": {
+         "fieldName": "alunos",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Alunos"
+        },
+        "color": {
+         "fieldName": "prioridade",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Prioridade"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Prioridade por etapa de ensino"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 6,
+      "width": 6,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "tbl_45",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "prior",
+         "fields": [
+          {
+           "name": "id_aluno",
+           "expression": "`id_aluno`"
+          },
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          },
+          {
+           "name": "fase_label",
+           "expression": "`fase_label`"
+          },
+          {
+           "name": "turma",
+           "expression": "`turma`"
+          },
+          {
+           "name": "prioridade",
+           "expression": "`prioridade`"
+          },
+          {
+           "name": "motivos_risco",
+           "expression": "`motivos_risco`"
+          },
+          {
+           "name": "inde",
+           "expression": "`inde`"
+          },
+          {
+           "name": "pedra",
+           "expression": "`pedra`"
+          },
+          {
+           "name": "ieg",
+           "expression": "`ieg`"
+          },
+          {
+           "name": "ida",
+           "expression": "`ida`"
+          },
+          {
+           "name": "ipv",
+           "expression": "`ipv`"
+          },
+          {
+           "name": "defasagem",
+           "expression": "`defasagem`"
+          },
+          {
+           "name": "tendencia_inde",
+           "expression": "`tendencia_inde`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 1,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "id_aluno",
+          "title": "Aluno",
+          "displayName": "Aluno",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 0,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "etapa_ensino",
+          "title": "Etapa",
+          "displayName": "Etapa",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 1,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "fase_label",
+          "title": "Fase",
+          "displayName": "Fase",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 2,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "turma",
+          "title": "Turma",
+          "displayName": "Turma",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 3,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "prioridade",
+          "title": "Prioridade",
+          "displayName": "Prioridade",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 4,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "motivos_risco",
+          "title": "Motivos",
+          "displayName": "Motivos",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 5,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "inde",
+          "title": "INDE",
+          "displayName": "INDE",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 6,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "pedra",
+          "title": "Pedra",
+          "displayName": "Pedra",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 7,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "ieg",
+          "title": "IEG",
+          "displayName": "IEG",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 8,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "ida",
+          "title": "IDA",
+          "displayName": "IDA",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 9,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "ipv",
+          "title": "IPV",
+          "displayName": "IPV",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 10,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "defasagem",
+          "title": "Defasagem",
+          "displayName": "Defasagem",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 11,
+          "alignContent": "left"
+         },
+         {
+          "fieldName": "tendencia_inde",
+          "title": "Tendência",
+          "displayName": "Tendência",
+          "type": "string",
+          "displayAs": "string",
+          "visible": true,
+          "order": 12,
+          "alignContent": "left"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Lista de acompanhamento · ano mais recente (prioridade crítica e alta)"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 11,
+      "width": 6,
+      "height": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "trajetoria",
+   "displayName": "5. Trajetória e efetividade",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "flt_46",
+      "queries": [
+       {
+        "name": "f_ano_origem_transicao",
+        "query": {
+         "datasetName": "transicao",
+         "fields": [
+          {
+           "name": "ano_origem",
+           "expression": "`ano_origem`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "ano_origem",
+          "displayName": "Ano de origem",
+          "queryName": "f_ano_origem_transicao"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Ano de origem"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 2,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "bar_47",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "transicao",
+         "fields": [
+          {
+           "name": "pedra_origem",
+           "expression": "`pedra_origem`"
+          },
+          {
+           "name": "alunos",
+           "expression": "SUM(`alunos`)"
+          },
+          {
+           "name": "pedra_destino",
+           "expression": "`pedra_destino`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "pedra_origem",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Pedra no ano"
+        },
+        "y": {
+         "fieldName": "alunos",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Alunos"
+        },
+        "color": {
+         "fieldName": "pedra_destino",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Pedra no ano seguinte"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P10 · Para onde vão os alunos de cada pedra no ano seguinte",
+        "showDescription": true,
+        "description": "'Saiu da base' mistura evasão, formatura e outras saídas"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 1,
+      "width": 6,
+      "height": 6
+     }
+    },
+    {
+     "widget": {
+      "name": "flt_48",
+      "queries": [
+       {
+        "name": "f_etapa_ensino_fato",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "etapa_ensino",
+           "expression": "`etapa_ensino`"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "etapa_ensino",
+          "displayName": "Etapa de ensino",
+          "queryName": "f_etapa_ensino_fato"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Etapa de ensino"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 7,
+      "width": 2,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "line_49",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "anos_no_programa",
+           "expression": "`anos_no_programa`"
+          },
+          {
+           "name": "inde_medio",
+           "expression": "AVG(`inde`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "anos_no_programa",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Anos no programa"
+        },
+        "y": {
+         "fieldName": "inde_medio",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "INDE médio"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P10 · INDE médio por tempo no programa",
+        "showDescription": true,
+        "description": "Associação, não causa: alunos que permanecem podem ser diferentes dos que saem"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 8,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "line_50",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "fato",
+         "fields": [
+          {
+           "name": "anos_no_programa",
+           "expression": "`anos_no_programa`"
+          },
+          {
+           "name": "pct_topazio",
+           "expression": "AVG(`pct_topazio`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "anos_no_programa",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Anos no programa"
+        },
+        "y": {
+         "fieldName": "pct_topazio",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "% Topázio"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "P10 · % Topázio por tempo no programa"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 8,
+      "width": 3,
+      "height": 5
+     }
+    }
+   ]
+  }
+ ]
+}
